@@ -7,7 +7,7 @@ ls.setup({
 })
 
 require("luasnip.loaders.from_vscode").load()
-require("luasnip.loaders.from_lua").load({
+require("luasnip.loaders.from_lua").lazy_load({
     paths = { "~/dev/env/.config/nvim/LuaSnip/", }
 })
 
