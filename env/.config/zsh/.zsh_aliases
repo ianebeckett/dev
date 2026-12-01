@@ -17,3 +17,47 @@ alias mv='mv -i'
 alias rm='trash-put'
 
 alias my_ip="ip address | grep -o \"inet 192.*/\" | awk '{ print \$2 }' | tr / ' ' | xargs"
+
+#========================================================================================#
+
+# other useful git commands:
+
+# If you only want to build something:
+# git clone --depth 1 --branch $SomeReleaseTag $SomeRepoURL
+
+# What changes the most?
+# git log --format=format: --name-only --since="1 year ago" -- <dirname> | sort | uniq -c | sort -nr | head -20
+# Who built this?
+# git shortlog -sn --no-merges
+# Who's currently maintaining this?
+# git shortlog -sn --no-merges --since="6 months ago"
+
+# If almost none of the original builders are active in the past year, then the people who
+# built this system aren't the ones maintaining it.
+# One caveat: squash-merge workflows compress authorship. If the team squashes
+# every PR into a single commit, this output reflects who merged, not who wrote.
+# Worth asking about the merge strategy before drawing conclusions.
+
+# Where do bugs cluster?
+# git log -i -E --grep="fix|bug|broken" --name-only --format='' | sort | uniq -c | sort -nr | head -20
+
+# How often is the team firefighting?
+# git log --oneline --since="1 year ago" | grep -iE 'revert|hotfix|emergency|rollback'
+
+# Is this project accelerating or stable/stagnant?
+# git log --format='%ad' --date=format:'%Y-%m' | sort | uniq -c
+
+# This version includes zero-commit months.
+# git log --format='%ad' --date=format:'%Y-%m' | python3 -c '
+# import sys
+# from collections import Counter
+#
+# counts = Counter()
+# for line in sys.stdin:
+#     year, month = map(int, line.strip().split("-"))
+#     counts[year * 12 + month - 1] += 1
+#
+# if counts:
+#     for index in range(min(counts), max(counts) + 1):
+#         year, month = divmod(index, 12)
+#         print(f"{counts[index]:7d} {year:04d}-{month + 1:02d}") '
