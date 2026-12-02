@@ -17,10 +17,17 @@ alias mv='mv -i'
 alias rm='trash-put'
 
 alias my_ip="ip address | grep -o \"inet 192.*/\" | awk '{ print \$2 }' | tr / ' ' | xargs"
+# alias my_ip="ip -4 -brief address show scope global"
 
 #========================================================================================#
 
 # other useful git commands:
+
+# git log -S <string>
+# search through all the diffs in history for occurrences of a string
+
+# follow file renames and moves
+# git log --follow <filename>
 
 # If you only want to build something:
 # git clone --depth 1 --branch $SomeReleaseTag $SomeRepoURL

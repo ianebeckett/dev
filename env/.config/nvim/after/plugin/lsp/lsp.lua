@@ -89,22 +89,21 @@ autocmd('LspAttach', {
   callback = function(ev)
     local map = function(keys, func, desc, mode)
       mode = mode or 'n'
-      vim.keymap.set(mode, keys, func, { buffer = ev.buf, desc = 'LSP: ' .. desc })
+      vim.keymap.set(mode, keys, func, { buffer = ev.buf, desc = desc and ('LSP: ' .. desc) })
     end
 
-    map('<leader>ff', function()
-      vim.lsp.buf.format({
-        bufnr = ev.buf,
-        async = true,
-        name = formatters[vim.bo[ev.buf].filetype],
-      })
-    end, '[F]ormat [F]ile')
-
+    -- Navigation
     map('gd', vim.lsp.buf.definition, '[G]oto [D]efinition')
     map('gD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
     map('gt', vim.lsp.buf.type_definition, '[G]oto [T]ype Definition')
     -- gi is "return to position where I last exited insert mode and return to insert mode"
     map('gI', vim.lsp.buf.implementation, '[G]oto [I]mplementation')
+
+    -- Browse references with previews
+    local telescope_builtin = require('telescope.builtin')
+    map('vr', telescope_builtin.lsp_references)
+    map('vic', vim.lsp.buf.incoming_calls) -- has Telescope builtin
+    map('voc', vim.lsp.buf.outgoing_calls) -- has Telescope builtin
 
     -- Diagnostics
     map(']d', function() vim.diagnostic.jump({ float = true, count = 1 }) end, 'next diagnostic')
@@ -127,15 +126,16 @@ autocmd('LspAttach', {
       end, 80)
     end, '[Y]ank [D]iagnostic')
 
-    -- use Telescope for any supported list that benefits from fuzzy finding
-    local telescope_builtin = require('telescope.builtin')
-    map('<leader>vws', telescope_builtin.lsp_workspace_symbols, '[V]iew [W]orkspace [S]ymbols')
-    map('vrr', telescope_builtin.lsp_references, '[V]iew [RR]eferences')
-
-    map('vrn', vim.lsp.buf.rename, '[V]im [R]e[N]ame')
+    -- Automated code manipulations
     map('vca', vim.lsp.buf.code_action, '[V]im [C]ode [A]ction', { 'n', 'x' })
-    map('vic', vim.lsp.buf.incoming_calls, '[V]iew [I]ncoming [C]alls') -- has Telescope builtin
-    map('voc', vim.lsp.buf.outgoing_calls, '[V]iew [O]utgoing [C]alls') -- has Telescope builtin
+    map('vrn', vim.lsp.buf.rename, '[V]im [R]e[N]ame')
+    map('<leader>ff', function()
+      vim.lsp.buf.format({
+        bufnr = ev.buf,
+        async = true,
+        name = formatters[vim.bo[ev.buf].filetype],
+      })
+    end, '[F]ormat [F]ile')
 
   end
 })

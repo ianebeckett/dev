@@ -1,18 +1,20 @@
 approval_policy = "on-request"
-# default_permissions = "workspace-web"
+approvals_reviewer = "user"
+default_permissions = "workspace-web"
 web_search = "live"
 service_tier = "fast"
 model = "gpt-6-astra"
 model_reasoning_effort = "high"
 model_verbosity = "low"
 personality = "pragmatic"
-sandbox_mode = "workspace-write"
+#sandbox_mode = "workspace-write"
 model_context_window = 1000000
 model_auto_compact_token_limit = 900000
 
 [permissions.workspace-web]
 description = "Low-interruption development: active-workspace edits, bounded source reads, and common public development network."
 extends = ":workspace"
+network.enabled = true
 
 [projects."/home/ian"]
 trust_level = "trusted"
@@ -62,10 +64,6 @@ trust_level = "trusted"
 [projects."/home/ian/school/csce-606/codecoach"]
 trust_level = "trusted"
 
-[projects."/home/ian/school/csce-606/hw-acceptance-unit-test-cycle"]
-[projects."/home/ian/school/csce-671/AgentConversationRecall"]
-trust_level = "trusted"
-
 [projects."/home/ian/school/ostep-code"]
 trust_level = "trusted"
 
@@ -84,6 +82,12 @@ trust_level = "trusted"
 [projects."/home/ian/hackerprep"]
 trust_level = "trusted"
 
+[projects."/home/ian/AgentConversationRecall"]
+trust_level = "trusted"
+
+[projects."/home/ian/aleph"]
+trust_level = "trusted"
+
 [tui]
 animations = false
 status_line = ["model-with-reasoning"]
@@ -95,7 +99,6 @@ session_picker_view = "comfortable"
 [tui.model_availability_nux]
 gpt-6-astra = 4
 "gpt-6.1-sol" = 4
-#show_tooltips = false
 
 [features]
 
@@ -104,4 +107,3 @@ approval_mode = "approve"
 
 [apps.connector_76869538009648d5b282a4bb21c3d157.tools."github.update_issue"]
 approval_mode = "approve"
-#fast_mode = false

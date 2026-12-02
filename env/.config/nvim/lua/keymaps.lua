@@ -33,10 +33,6 @@ vim.keymap.set('x', '<leader>p', '"_dP')
 --delete without overwriting clipboard
 vim.keymap.set({ 'n', 'v' }, '<leader>d', '\'_d')
 
---yank into system clipboard by default
-vim.keymap.set({ 'n', 'v' }, '<leader>y', '"+y')
-vim.keymap.set('n', '<leader>Y', '"+Y')
-
 --quickfix list navigation
 vim.keymap.set('n', '<C-j>', '<Cmd>cnext<CR>zz')
 vim.keymap.set('n', '<C-k>', '<Cmd>cprev<CR>zz')
@@ -72,12 +68,18 @@ vim.keymap.set("v", ">", ">gv")
 vim.keymap.set("n", "<c-w><c-f>", [[:vsplit<cr>gF]], { desc = "Open file under cursor" })
 
 vim.keymap.set("n", "yf", function()
-	vim.fn.setreg("+", vim.fn.expand("%"))
+    local filename =  vim.fn.expand("%")
+	vim.fn.setreg("+", filename)
+    local msg = string.format("yanked %s", filename)
+    vim.notify(msg)
 end, { desc = "Yank the current buffer's path (usually relative to cwd)" })
 
 vim.keymap.set("n", "yp", function()
-	vim.fn.setreg("+", vim.fn.expand("%:p"))
-end, { desc = "Yank the current buffer's absolute path" })
+    local filename =  vim.fn.expand("%:p")
+	vim.fn.setreg("+", filename)
+    local msg = string.format("yanked %s", filename)
+    vim.notify(msg)
+end, { desc = "Yank the current buffer's path (usually relative to cwd)" })
 
 vim.keymap.set("n", "<leader>td", function()
   vim.diagnostic.enable(not vim.diagnostic.is_enabled())
