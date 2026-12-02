@@ -103,9 +103,6 @@ path+=("$HOME/.local/scripts")
 path+=("$HOME/.local/lua-language-server/bin")
 path+=("/usr/lib/postgresql/18/bin")
 
-# python
-alias python=python3
-
 # ruby version manager
 if command -v rbenv >/dev/null 2>&1; then
     eval "$(rbenv init -)"
