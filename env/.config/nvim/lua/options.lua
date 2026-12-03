@@ -8,7 +8,7 @@ vim.g.maplocalleader = " "
 vim.opt.conceallevel = 0
 vim.opt.guicursor = ""
 vim.opt.encoding = 'utf-8'
-vim.opt.statusline = '%F %= %n %l,%c %P %{&fileencoding}'
+vim.opt.statusline = "%F %{get(b:, 'gitsigns_head', '')} %= %n %l,%c %P %{&fileencoding}"
 
 -- Let tmux name the window after the active buffer, including netrw.
 if vim.env.TMUX then
