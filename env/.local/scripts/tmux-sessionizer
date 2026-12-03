@@ -14,7 +14,7 @@ TS_SEARCH_PATHS=(
   $HOME/dev/env/.local/scripts
   $HOME/.local/share/nvim/site/pack/core/opt # has neovim and plugin clones
   $HOME/cf:2
-  $HOME/aoc:2
+  $HOME/advent_of_code/:2
 )
 
 # # if set this override the TS_MAX_DEPTH (1)
