@@ -64,6 +64,10 @@ vim.keymap.set('n', '<leader>dl', '<cmd>lua Date()<cr>', { desc = '[d]ate [l]ine
 vim.keymap.set("v", "<", "<gv")
 vim.keymap.set("v", ">", ">gv")
 
+-- Move selected lines and keep them selected.
+vim.keymap.set('x', '<C-j>', ":move '>+1<CR>gv", { desc = 'Move selected lines down' })
+vim.keymap.set('x', '<C-k>', ":move '<-2<CR>gv", { desc = 'Move selected lines up' })
+
 -- Use a vertical split instead of the default horizontal split for <c-w><c-f>
 vim.keymap.set("n", "<c-w><c-f>", [[:vsplit<cr>gF]], { desc = "Open file under cursor" })
 
