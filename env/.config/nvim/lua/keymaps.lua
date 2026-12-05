@@ -68,9 +68,6 @@ vim.keymap.set("v", ">", ">gv")
 vim.keymap.set('x', '<C-j>', ":move '>+1<CR>gv", { desc = 'Move selected lines down' })
 vim.keymap.set('x', '<C-k>', ":move '<-2<CR>gv", { desc = 'Move selected lines up' })
 
--- Use a vertical split instead of the default horizontal split for <c-w><c-f>
-vim.keymap.set("n", "<c-w><c-f>", [[:vsplit<cr>gF]], { desc = "Open file under cursor" })
-
 vim.keymap.set("n", "yf", function()
     local filename =  vim.fn.expand("%")
 	vim.fn.setreg("+", filename)
