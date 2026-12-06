@@ -2,6 +2,16 @@ unsetopt BEEP
 
 export ZDOTDIR="$HOME/dev/env/.config/zsh"
 
+# Keep Ghostty's block cursor even when its launcher enables cursor integration.
+# Ghostty reads these features at the first prompt, after .zshrc has run.
+if [[ -n "$GHOSTTY_SHELL_FEATURES" ]]; then
+    () {
+        local -a ghostty_features
+        ghostty_features=(${(s:,:)GHOSTTY_SHELL_FEATURES})
+        export GHOSTTY_SHELL_FEATURES=${(j:,:)ghostty_features:#cursor*}
+    }
+fi
+
 source "$ZDOTDIR/.zsh_aliases"
 source "$ZDOTDIR/.zsh_functions"
 

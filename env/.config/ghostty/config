@@ -50,6 +50,9 @@
 
 background = #161616
 theme = Brogrammer
+cursor-style = block
+# Keep shell integration from switching the prompt cursor to a thin bar.
+shell-integration-features = no-cursor
 cursor-style-blink = true
 font-style-italic=true
 font-style-bold-italic=false
