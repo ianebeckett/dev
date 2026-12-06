@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+source "$(dirname "$0")/../env/.config/zsh/.zshenv"
+
+if command -v freehand >/dev/null 2>&1; then
+    echo "Freehand already installed"
+else
+    UV_TOOL_BIN_DIR="$HOME/.local/bin" uv tool install --python 3.12 freehand-ai
+fi

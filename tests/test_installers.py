@@ -127,6 +127,8 @@ elif name == 'gem':
         executable('ruby-lsp', Path(args[args.index('--bindir') + 1]))
         state['ruby_lsp'] = True
         save()
+elif name == 'uv' and args == ['tool', 'install', '--python', '3.12', 'freehand-ai']:
+    executable('freehand', Path(os.environ['UV_TOOL_BIN_DIR']))
 elif name == 'uv':
     assert args == ['tool', 'install', 'basedpyright']
     if not state.get('basedpyright'):
@@ -266,10 +268,20 @@ class InstallerTests(unittest.TestCase):
         self.assertNotIn('fd-find', packages)
         self.assert_repeat_install()
 
+    def test_freehand_install_and_repeat(self):
+        self.mock('uv')
+        self.run_script('runs/install_freehand')
+        self.assertTrue((self.root / 'home/.local/bin/freehand').is_file())
+        self.assertEqual(self.calls(), [['uv', 'tool', 'install', '--python', '3.12', 'freehand-ai']])
+        self.clear_calls()
+        self.run_script('runs/install_freehand')
+        self.assertEqual(self.calls(), [])
+
     def test_runner_dry_run_from_other_directory(self):
         result = self.run_script('runner', '--dry-run')
         self.assertIn('Would run: ./runs/install_pypy', result.stdout)
         self.assertIn('Would run: ./runs/install_language_servers', result.stdout)
+        self.assertIn('Would run: ./runs/install_freehand', result.stdout)
         self.assertIn('Would run: ./runs/configure/neovim', result.stdout)
         self.assertEqual(self.calls(), [])
 
@@ -284,7 +296,7 @@ class InstallerTests(unittest.TestCase):
         shutil.copyfile(REPO / 'runner', checkout / 'runner')
         scripts = [
             'runs/install_packages', 'runs/install_pypy', 'runs/install_language_servers',
-            'runs/configure/neovim',
+            'runs/install_freehand', 'runs/configure/neovim',
         ]
         for script in scripts:
             path = checkout / script

@@ -15,3 +15,6 @@ git clone git@github.com:ianebeckett/dev.git "$HOME/dev"
 cd "$HOME/dev"
 ./setup
 ```
+
+Setup installs the Freehand CLI (`freehand-ai`) with `uv` if `freehand` is not
+already on `PATH`. Run `freehand login` separately to sign in.
