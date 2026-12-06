@@ -6,3 +6,6 @@ source "$HOME/dev/lib/linker.sh"
 
 # Link scripts directory
 link_config "$HOME/dev/env/.local/scripts" "$HOME/.local/scripts"
+
+# Keep the bookmark timer's ExecStart path stable.
+link_config "$HOME/dev/env/scripts/backup-firefox-bookmarks.py" "$HOME/.local/bin/backup-firefox-bookmarks.py"
