@@ -28,7 +28,7 @@ vim.diagnostic.config({
     virtual_text = {
         virt_text_pos = 'eol',
     },
-    signs = true,
+    signs = { priority = 30 },
     float = {
         focusable = true,
         focus_id = 'diagnostic',

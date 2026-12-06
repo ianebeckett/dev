@@ -13,6 +13,7 @@ vim.pack.add(
         'https://github.com/saghen/blink.cmp.git',
         'https://github.com/lervag/vimtex.git',
         'https://github.com/nvim-lua/plenary.nvim.git',
+        'https://github.com/chentoast/marks.nvim.git',
         { --depends on plenary, ripgrep, fd; replace with mini.pick or other
             src = 'https://github.com/nvim-telescope/telescope.nvim.git',
             version = vim.version.range('^0.2.0'),
