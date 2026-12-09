@@ -24,7 +24,8 @@ SAVEHIST=120000
 setopt HIST_EXPIRE_DUPS_FIRST
 setopt EXTENDED_HISTORY
 setopt HIST_EXPIRE_DUPS_FIRST # Delete duplicates first
-setopt SHARE_HISTORY # Share history between windows.
+unsetopt SHARE_HISTORY
+setopt INC_APPEND_HISTORY
 setopt HIST_IGNORE_DUPS # Ignore duplicated commands history list.
 
 # configure completions
