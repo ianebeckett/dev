@@ -7,7 +7,7 @@ packages=(gdb git-delta lazygit curl tree-sitter-cli tmux fzf ripgrep yt-dlp tre
 case "$OSTYPE" in
     linux-gnu*)
 
-        packages+=(zsh fd-find clang clangd nodejs npm ruby ruby-dev ruby-bundler build-essential libyaml-dev python3 ca-certificates dconf-cli)
+        packages+=(zsh fd-find clang clangd nodejs npm build-essential python3 ca-certificates dconf-cli)
 
         echo "updating apt package lists..."
         sudo apt-get update
@@ -24,7 +24,7 @@ case "$OSTYPE" in
 
     darwin*)
 
-        packages+=(neovim fd llvm node ruby python uv lua-language-server)
+        packages+=(neovim fd llvm node python uv lua-language-server)
 
         if ! command -v brew &> /dev/null; then
             echo "Installing Homebrew..."

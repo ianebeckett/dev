@@ -48,7 +48,7 @@ def install(package):
     state['packages'].append(package)
     commands = {
         'nodejs': ['node'], 'node': ['node', 'npm'], 'npm': ['npm'],
-        'ruby': ['ruby', 'gem'], 'python3': ['python3'], 'python': ['python3'],
+        'python3': ['python3'], 'python': ['python3'],
         'clangd': ['clangd'], 'llvm': ['clangd'], 'uv': ['uv'],
         'lua-language-server': ['lua-language-server'],
     }
@@ -133,13 +133,6 @@ elif name == 'npm':
     state['json_server'] = args[-2]
     state['typescript_server'] = args[-1]
     save()
-elif name == 'gem':
-    assert args[:2] == ['install', 'ruby-lsp']
-    assert all(flag in args for flag in ('--conservative', '--user-install', '--no-document'))
-    if not state.get('ruby_lsp'):
-        executable('ruby-lsp', Path(args[args.index('--bindir') + 1]))
-        state['ruby_lsp'] = True
-        save()
 elif name == 'uv' and args == ['tool', 'install', '--python', '3.12', 'freehand-ai']:
     executable('freehand', Path(os.environ['UV_TOOL_BIN_DIR']))
 elif name == 'uv':
@@ -150,8 +143,6 @@ elif name == 'uv':
         save()
 elif name == 'python3':
     os.execv(sys.executable, [sys.executable, *args])
-elif name == 'ruby':
-    print('ruby 3.3.0')
 '''
 
 
@@ -220,7 +211,7 @@ class InstallerTests(unittest.TestCase):
         self.assertFalse(any(c[0] == 'curl' and not c[-1].endswith('/releases/latest')
                              for c in self.calls()))
         # Repeated invocations delegate installed-state decisions to each manager.
-        for command in ('npm', 'gem', 'uv'):
+        for command in ('npm', 'uv'):
             self.assertEqual(sum(c[0] == command for c in self.calls()), 1)
         system_installs = [
             c for c in self.calls()
@@ -235,7 +226,7 @@ class InstallerTests(unittest.TestCase):
         self.assertTrue(any(c[:3] == ['sudo', 'apt-get', 'install'] for c in calls))
         self.assertNotIn('neovim', json.loads((self.root / 'state.json').read_text())['packages'])
         self.assertTrue((self.root / 'system/usr/local/bin/nvim').is_file())
-        for command in ('npm', 'gem', 'uv'):
+        for command in ('npm', 'uv'):
             self.assertTrue(any(c[0] == command and 'install' in c for c in calls))
         self.assertTrue((self.root / 'home/.local/lua-language-server/bin/lua-language-server').is_file())
         self.assertTrue((self.root / 'home/.local/bin/typescript-language-server').is_file())
@@ -251,7 +242,7 @@ class InstallerTests(unittest.TestCase):
         self.run_script('runs/install_packages')
         self.env['DEV_TEST_FAIL'] = 'download'
         self.run_script('runs/install_language_servers', success=False)
-        self.assertFalse(any(c[0] in ('npm', 'gem', 'uv') for c in self.calls()))
+        self.assertFalse(any(c[0] in ('npm', 'uv') for c in self.calls()))
         del self.env['DEV_TEST_FAIL']
         self.run_script('runs/install_language_servers')
         self.assertFalse(list(self.root.glob('dev-language-servers.*')))
@@ -268,26 +259,14 @@ class InstallerTests(unittest.TestCase):
         self.env['DEV_TEST_FAIL'] = 'npm'
         result = self.run_script('runs/install_language_servers', success=False)
         self.assertEqual(result.returncode, 42)
-        self.assertFalse(any(c[0] in ('gem', 'uv') for c in self.calls()))
-
-    def test_changed_ruby_installs_gem_again(self):
-        self.run_script('runs/install_packages')
-        self.run_script('runs/install_language_servers')
-        state_file = self.root / 'state.json'
-        state = json.loads(state_file.read_text())
-        state['ruby_lsp'] = False
-        state_file.write_text(json.dumps(state))
-        self.clear_calls()
-        self.run_script('runs/install_language_servers')
-        self.assertTrue(json.loads(state_file.read_text())['ruby_lsp'])
-        self.assertTrue(any(c[:3] == ['gem', 'install', 'ruby-lsp'] for c in self.calls()))
+        self.assertFalse(any(c[0] == 'uv' for c in self.calls()))
 
     def test_macos_bootstrap_and_repeat(self):
         self.env['OSTYPE'] = 'darwin'
         self.run_script('runs/install_packages')
         self.run_script('runs/install_language_servers')
         packages = json.loads((self.root / 'state.json').read_text())['packages']
-        for package in ('node', 'ruby', 'uv', 'llvm', 'lua-language-server', 'fd', 'neovim'):
+        for package in ('node', 'uv', 'llvm', 'lua-language-server', 'fd', 'neovim'):
             self.assertIn(package, packages)
         self.assertNotIn('clang', packages)
         self.assertNotIn('fd-find', packages)

@@ -114,11 +114,6 @@ path+=("$HOME/.local/scripts")
 path+=("$HOME/.local/lua-language-server/bin")
 path+=("/usr/lib/postgresql/18/bin")
 
-# ruby version manager
-if command -v rbenv >/dev/null 2>&1; then
-    eval "$(rbenv init -)"
-fi
-
 export EDITOR='nvim'
 export PAGER="less -R --use-color -Dd+r -Du+b"
 export MANPAGER="less -R --use-color -Dd+r -Du+b"

@@ -14,12 +14,12 @@ vim.lsp.enable({
   'gopls',
   'rust-analyzer',
   'ts_ls',
-  'svelte',
   'eslint',
   'jsonls',
   'html',
   'cssls',
-  'ruby_lsp',
+  -- 'svelte',
+  -- 'ruby_lsp',
 })
 
 -- Global diagnostics configuration
