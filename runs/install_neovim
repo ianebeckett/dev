@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Install upstream stable Neovim on Linux; APT must not own this installation.
+set -euo pipefail
+
+case "$(uname -m)" in
+    x86_64) arch=x86_64 ;;
+    arm64|aarch64) arch=arm64 ;;
+    *) echo "Unsupported Neovim architecture: $(uname -m)" >&2; exit 1 ;;
+esac
+asset="nvim-linux-$arch"
+repo=https://github.com/neovim/neovim
+# Resolve tag and checksum together so a new release mid-install cannot mix assets.
+release=$(curl -fsSL --retry 3 https://api.github.com/repos/neovim/neovim/releases/latest |
+    python3 -c 'import json, sys
+r = json.load(sys.stdin)
+a = next(a for a in r["assets"] if a["name"] == sys.argv[1])
+print(r["tag_name"], a["digest"])' "$asset.tar.gz")
+read -r tag digest <<< "$release"
+if [[ ! $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ || ! $digest =~ ^sha256:[a-f0-9]{64}$ ]]; then
+    echo 'Unexpected Neovim stable release metadata' >&2
+    exit 1
+fi
+
+dest="${DESTDIR:-}/opt/neovim-$tag-$arch"
+bindir="${DESTDIR:-}/usr/local/bin"
+if [[ -e "$bindir/nvim" && ! -L "$bindir/nvim" ]]; then
+    echo "Refusing to replace regular file $bindir/nvim" >&2
+    exit 1
+fi
+if [[ ! -d "$dest" ]]; then
+    tmp=$(mktemp -d)
+    trap 'rm -rf -- "$tmp"' EXIT
+    curl -fsSL --retry 3 "$repo/releases/download/$tag/$asset.tar.gz" -o "$tmp/release.tar.gz"
+    printf '%s  %s\n' "${digest#sha256:}" "$tmp/release.tar.gz" | sha256sum -c -
+    tar -xzf "$tmp/release.tar.gz" -C "$tmp"
+    "$tmp/$asset/bin/nvim" --version >/dev/null
+    # Stage on the destination filesystem; only publish a complete runtime tree.
+    sudo install -d "${DESTDIR:-}/opt"
+    stage=$(sudo mktemp -d "${dest}.XXXXXX")
+    trap 'sudo rm -rf -- "$stage"; rm -rf -- "$tmp"' EXIT
+    sudo cp -RT --preserve=mode,timestamps "$tmp/$asset" "$stage"
+    sudo mv -T "$stage" "$dest"
+    trap 'rm -rf -- "$tmp"' EXIT
+fi
+"$dest/bin/nvim" --version >/dev/null
+sudo install -d "$bindir"
+sudo ln -sfnT "$dest/bin/nvim" "$bindir/nvim"
+printf 'Installed %s at %s/nvim\n' "$tag" "$bindir"

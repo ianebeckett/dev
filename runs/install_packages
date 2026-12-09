@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-packages=(gdb git-delta lazygit curl neovim tree-sitter-cli tmux fzf ripgrep yt-dlp tree trash-cli)
+packages=(gdb git-delta lazygit curl tree-sitter-cli tmux fzf ripgrep yt-dlp tree trash-cli)
 
 case "$OSTYPE" in
     linux-gnu*)
@@ -19,11 +19,12 @@ case "$OSTYPE" in
 
         echo "installing packages..."
         sudo apt-get install -y --no-upgrade "${packages[@]}"
+        "$(dirname "$0")/install_neovim"
         ;;
 
     darwin*)
 
-        packages+=(fd llvm node ruby python uv lua-language-server)
+        packages+=(neovim fd llvm node ruby python uv lua-language-server)
 
         if ! command -v brew &> /dev/null; then
             echo "Installing Homebrew..."

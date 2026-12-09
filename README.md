@@ -18,3 +18,7 @@ cd "$HOME/dev"
 
 Setup installs the Freehand CLI (`freehand-ai`) with `uv` if `freehand` is not
 already on `PATH`. Run `freehand login` separately to sign in.
+
+On Linux, `runs/install_neovim` installs the latest upstream stable Neovim under
+`/opt` and links `/usr/local/bin/nvim`; rerun it to update. Neovim is not part
+of the APT package list. macOS continues to use Homebrew.

@@ -61,6 +61,10 @@ if name == 'sudo':
         assert args[2:4] == ['-y', '--no-upgrade']
         for package in args[4:]:
             install(package)
+    elif args[0] in ('install', 'mktemp', 'cp', 'mv', 'ln', 'rm'):
+        # Only allow fake sudo to touch this test's temporary tree.
+        assert all(Path(a).is_relative_to(root) for a in args[1:] if a.startswith('/'))
+        os.execv('/usr/bin/' + args[0], args)
     elif args[:2] != ['apt-get', 'update'] and args[0] != 'sed':
         raise RuntimeError(args)
 elif name == 'brew':
@@ -75,12 +79,18 @@ elif name == 'curl':
     if os.environ.get('DEV_TEST_FAIL') == 'download':
         sys.exit(22)
     url = next(arg for arg in args if arg.startswith('https://'))
-    if 'Homebrew' in url:
+    if url == 'https://api.github.com/repos/neovim/neovim/releases/latest':
+        print(json.dumps({'tag_name': 'v0.12.7', 'assets': [
+            {'name': f'nvim-linux-{arch}.tar.gz', 'digest': 'sha256:' + 'a' * 64}
+            for arch in ('x86_64', 'arm64')]}))
+    elif 'Homebrew' in url:
         print('#!/bin/sh\nexec "$DEV_TEST_ROOT/bin/installer" brew')
     else:
         target = Path(args[args.index('-o') + 1])
         if url.endswith('uv/install.sh'):
             target.write_text('#!/bin/sh\nexec "$DEV_TEST_ROOT/bin/installer" uv\n')
+        elif '/neovim/neovim/releases/download/' in url:
+            shutil.copyfile(root / 'nvim.tar.gz', target)
         elif '/pypy/' in url:
             shutil.copyfile(root / 'pypy.tar.gz', target)
         else:
@@ -98,6 +108,9 @@ elif name in ('sha256sum', 'shasum'):
         'x86_64': 'e9235d2d72ef55bc41cf8c99cda2ed64777682024b4bb81f5dea425060c5cbb8',
         'aarch64': 'abd2572e8fc929dc838a81ffb8473c5bce0bf39bfe8edb4b120b3b623176ce83',
     }
+    if archive.endswith('/release.tar.gz'):
+        assert checksum == 'a' * 64
+        sys.exit(1 if os.environ.get('DEV_TEST_FAIL') == 'checksum' else 0)
     if archive.endswith('/pypy.tar.gz'):
         expected = {
             ('linux-gnu', 'x86_64'): '706965bcf372752ba69dafd59d860e51bc2fadbb0f8a47cec3426125d7058ceb',
@@ -135,6 +148,8 @@ elif name == 'uv':
         executable('basedpyright-langserver', Path(os.environ['UV_TOOL_BIN_DIR']))
         state['basedpyright'] = True
         save()
+elif name == 'python3':
+    os.execv(sys.executable, [sys.executable, *args])
 elif name == 'ruby':
     print('ruby 3.3.0')
 '''
@@ -152,6 +167,7 @@ class InstallerTests(unittest.TestCase):
             'PATH': str(self.bin),
             'TMPDIR': str(self.root),
             'DEV_TEST_ROOT': str(self.root),
+            'DESTDIR': str(self.root / 'system'),
             'OSTYPE': 'linux-gnu',
         }
         (self.root / 'state.json').write_text(json.dumps({'packages': []}))
@@ -161,6 +177,12 @@ class InstallerTests(unittest.TestCase):
             self.mock(command)
         for command in ('bash', 'sh', 'dirname', 'mkdir', 'mktemp', 'rm', 'cp', 'tar', 'gzip', 'mv', 'ln', 'readlink'):
             (self.bin / command).symlink_to(shutil.which(command))
+        with tarfile.open(self.root / 'nvim.tar.gz', 'w:gz') as archive:
+            for arch in ('x86_64', 'arm64'):
+                entry = tarfile.TarInfo(f'nvim-linux-{arch}/bin/nvim')
+                contents = b'#!/bin/sh\necho NVIM v0.12.7\n'
+                entry.mode, entry.size = 0o755, len(contents)
+                archive.addfile(entry, io.BytesIO(contents))
         with tarfile.open(self.root / 'luals.tar.gz', 'w:gz') as archive:
             contents = b'#!/bin/sh\necho "LuaLS test release"\n'
             entry = tarfile.TarInfo('bin/lua-language-server')
@@ -195,7 +217,8 @@ class InstallerTests(unittest.TestCase):
         self.run_script('runs/install_packages')
         self.run_script('runs/install_language_servers')
         self.assertEqual((self.root / 'state.json').read_text(), state_before)
-        self.assertFalse(any(c[0] == 'curl' for c in self.calls()))
+        self.assertFalse(any(c[0] == 'curl' and not c[-1].endswith('/releases/latest')
+                             for c in self.calls()))
         # Repeated invocations delegate installed-state decisions to each manager.
         for command in ('npm', 'gem', 'uv'):
             self.assertEqual(sum(c[0] == command for c in self.calls()), 1)
@@ -210,6 +233,8 @@ class InstallerTests(unittest.TestCase):
         self.run_script('runs/install_language_servers')
         calls = self.calls()
         self.assertTrue(any(c[:3] == ['sudo', 'apt-get', 'install'] for c in calls))
+        self.assertNotIn('neovim', json.loads((self.root / 'state.json').read_text())['packages'])
+        self.assertTrue((self.root / 'system/usr/local/bin/nvim').is_file())
         for command in ('npm', 'gem', 'uv'):
             self.assertTrue(any(c[0] == command and 'install' in c for c in calls))
         self.assertTrue((self.root / 'home/.local/lua-language-server/bin/lua-language-server').is_file())
@@ -262,7 +287,7 @@ class InstallerTests(unittest.TestCase):
         self.run_script('runs/install_packages')
         self.run_script('runs/install_language_servers')
         packages = json.loads((self.root / 'state.json').read_text())['packages']
-        for package in ('node', 'ruby', 'uv', 'llvm', 'lua-language-server', 'fd'):
+        for package in ('node', 'ruby', 'uv', 'llvm', 'lua-language-server', 'fd', 'neovim'):
             self.assertIn(package, packages)
         self.assertNotIn('clang', packages)
         self.assertNotIn('fd-find', packages)
