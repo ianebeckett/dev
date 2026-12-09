@@ -2,7 +2,7 @@ alias vim='nvim'
 
 alias lg='lazygit'
 alias gs='git status'
-alias gb='git branch'
+alias gb='git branch --column'
 alias gc='git checkout'
 alias gd='git diff'
 
