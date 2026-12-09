@@ -57,7 +57,7 @@ vim.cmd.runtime('autoload/provider/clipboard.vim')
 vim.schedule(function() vim.opt.clipboard = "unnamedplus" end)
 
 vim.opt.isfname:append('@-@') --include @ as a valid filename character
-require("vim._extui").enable({})
+--require("vim._extui").enable({})
 
 -- add paths for gf
 vim.opt.path:append({
