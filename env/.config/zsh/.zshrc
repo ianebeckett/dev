@@ -71,10 +71,10 @@ if (( $+commands[fzf] )); then
     source "$ZDOTDIR/fzf.zsh"
 fi
 
-# enable vi mode to for traversing the command line
+# enable vi mode for traversing the command line
 # alt+b - back one word
 # alt+w - forward one word
-# alt+0 - beginning of line (currently smeared by tms session command)
+# alt+0 - beginning of line
 # alt+$ - end of line
 # and more
 bindkey -v
@@ -83,10 +83,6 @@ export KEYTIMEOUT=1
 setopt autocd
 
 bindkey -s '^f' "tmux-sessionizer\n"
-bindkey -s '\e7' "tmux-sessionizer -s 0\n"
-bindkey -s '\e8' "tmux-sessionizer -s 1\n"
-bindkey -s '\e9' "tmux-sessionizer -s 2\n"
-bindkey -s '\e0' "tmux-sessionizer -s 3\n" # currently smears "begin line" in shell
 bindkey -s '^t' "tmux-todo-finder\n"
 
 # show vcs info without complaints about bare git repos
