@@ -1,11 +1,11 @@
 vim.keymap.set('i', '<C-c>', '<esc>')
 vim.keymap.set('n', 'Q', '<nop>')
 
-vim.keymap.set('i', '<C-BS>', '<C-w>', { desc = 'Cut previous word' })
-vim.keymap.set('n', '<C-BS>', 'cb',    { desc = 'Cut previous word' })
--- Some terminals send Ctrl+Backspace as Ctrl+h.
-vim.keymap.set('i', '<C-h>', '<C-w>', { desc = 'Cut previous word' })
-vim.keymap.set('n', '<C-h>', 'cb',    { desc = 'Cut previous word' })
+vim.keymap.set({ 'i', 'c' }, '<C-BS>', '<C-w>', { desc = 'Cut previous word' })
+vim.keymap.set('n', '<C-BS>', 'cb', { desc = 'Cut previous word' })
+-- terminal fallbacks
+vim.keymap.set({ 'i', 'c' }, '<C-h>', '<C-w>', { desc = 'Cut previous word' })
+vim.keymap.set('n', '<C-h>', 'cb', { desc = 'Cut previous word' })
 
 vim.keymap.set('i', '<C-Del>', function()
     return vim.fn.col('.') <= #vim.api.nvim_get_current_line() and '<C-o>"_dw' or ''
