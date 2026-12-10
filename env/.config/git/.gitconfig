@@ -28,7 +28,7 @@
 [rebase]
     autoStash = true
 [branch]
-    sort=-committerdate
+	sort = -committerdate
 [tag]
     sort=-version:refname
 [advice]
