@@ -70,6 +70,25 @@ vim.keymap.set("v", ">", ">gv")
 vim.keymap.set('x', '<C-j>', ":move '>+1<CR>gv", { desc = 'Move selected lines down' })
 vim.keymap.set('x', '<C-k>', ":move '<-2<CR>gv", { desc = 'Move selected lines up' })
 
+vim.keymap.set('n', '<leader>lm', function()
+    local history = vim.api.nvim_exec2('messages', { output = true }).output
+    local lines = vim.split(history, '\n', { plain = true })
+    local buf = vim.api.nvim_create_buf(false, true)
+    vim.bo[buf].bufhidden = 'wipe'
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+    vim.bo[buf].modifiable = false
+    local win = vim.api.nvim_open_win(buf, true, { split = 'below' })
+    vim.api.nvim_win_set_cursor(win, { #lines, 0 })
+    vim.keymap.set('n', 'q', '<Cmd>close<CR>', { buffer = buf, desc = 'Close messages' })
+end, { desc = 'List messages' })
+
+vim.keymap.set('n', 'ym', function()
+    local message = vim.fn.trim(vim.fn.execute('1messages'), '\n')
+    vim.fn.setreg(vim.v.register, message)
+    local msg = string.format("yanked message", filename)
+    vim.notify(msg)
+end, { desc = 'Yank the last Neovim message' })
+
 vim.keymap.set("n", "yf", function()
     local filename =  vim.fn.expand("%")
 	vim.fn.setreg("+", filename)
