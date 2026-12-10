@@ -109,6 +109,7 @@ path+=("$HOME/.local/bin")
 path+=("$HOME/.local/scripts")
 path+=("$HOME/.local/lua-language-server/bin")
 path+=("/usr/lib/postgresql/18/bin")
+source "$HOME/.cargo/env"
 
 export EDITOR='nvim'
 export PAGER="less -R --use-color -Dd+r -Du+b"
