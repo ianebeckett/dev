@@ -1,3 +1,6 @@
+-- Prefer the built-in directory browser when this Neovim runtime ships it.
+vim.g.has_nvim_dir = vim.fn.filereadable(vim.env.VIMRUNTIME .. '/plugin/dir.lua') == 1
+
 --netrw settings
 vim.g.netrw_banner = 0
 vim.g.netrw_browse_split = 0

@@ -12,8 +12,8 @@ vim.keymap.set('i', '<C-Del>', function()
 end, { expr = true, desc = 'Delete next word' })
 vim.keymap.set('n', '<C-Del>', '"_dw', { desc = 'Delete next word' })
 
---netrw window management
-vim.keymap.set('n', '<leader>pv', vim.cmd.Ex)  --'new' window, or 'netrw'
+-- Open the current file's directory in the selected browser.
+vim.keymap.set('n', '<leader>pv', vim.g.has_nvim_dir and '<Plug>(nvim-dir-up)' or vim.cmd.Ex)
 
 --vim split window management
 --if the cursor is not moving, you probably didn't press the keys quickly enough
