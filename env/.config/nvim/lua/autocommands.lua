@@ -1,6 +1,20 @@
 local autocmd = vim.api.nvim_create_autocmd
 local augroup = vim.api.nvim_create_augroup
 
+autocmd('User', {
+  group = augroup('DirectoryParentEntry', { clear = true }),
+  pattern = 'DirReadPost',
+  desc = 'Show ../ at the top of directory listings',
+  callback = function(ev)
+    local first = vim.api.nvim_buf_get_lines(ev.buf, 0, 1, false)[1]
+    if first == '../' then return end
+
+    -- Replace the blank line in an empty listing; otherwise prepend.
+    local stop = first == '' and 1 or 0
+    vim.api.nvim_buf_set_lines(ev.buf, 0, stop, false, { '../' })
+  end,
+})
+
 -- Preserve the scrolloff margin even at the end of a file.
 autocmd({ 'CursorMoved', 'CursorMovedI' }, {
   group = augroup('ScrollPastEOF', { clear = true }),
@@ -200,6 +214,7 @@ autocmd('CmdlineLeave', {
 autocmd('InsertEnter', {
     desc = 'Use absolute line numbers in insert mode',
     callback = function()
+        if vim.bo.filetype == 'directory' then return end
         vim.opt.relativenumber = false
     end,
 })
@@ -207,6 +222,7 @@ autocmd('InsertEnter', {
 autocmd('InsertLeave', {
     desc = 'Return to relative line numbers in normal mode',
     callback = function()
+        if vim.bo.filetype == 'directory' then return end
         vim.opt.relativenumber = true
     end,
 })
