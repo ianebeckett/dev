@@ -170,7 +170,7 @@ autocmd('BufWritePre', {
 autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
   callback = function()
-    vim.hl.on_yank({ timeout = 50 })
+    vim.hl.hl_op({ timeout = 50 })
   end,
 })
 
