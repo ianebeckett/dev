@@ -1,0 +1,6 @@
+[env]
+TERMINAL = "ghostty"
+LAUNCHER = 'pkill -u "$(id -u)" -x wofi || exec wofi --show drun'
+
+[keybindings]
+"super" = "exec-launcher"

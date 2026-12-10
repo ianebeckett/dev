@@ -1,0 +1,35 @@
+@define-color base #181b24;
+@define-color raised #292f40;
+@define-color ink #d8dee9;
+@define-color blue #89b4fa;
+@define-color mint #94d2bd;
+@define-color rose #f2a6ad;
+
+* {
+  font-family: "Ubuntu Mono", "FontAwesome", monospace;
+  font-size: 14px;
+  min-height: 0;
+}
+window#waybar, tooltip, menu {
+  background: @base;
+  color: @ink;
+}
+window#waybar { border-bottom: 1px solid @raised; }
+#custom-launcher, #custom-power, #wireplumber, #custom-clock, #network, #battery, #tray {
+  padding: 0 9px;
+}
+#custom-launcher, #custom-power {
+  margin: 4px 6px;
+  border-radius: 5px;
+  background: @raised;
+}
+#custom-launcher, #custom-clock { font-weight: bold; }
+#custom-launcher, #wireplumber.output { color: @blue; }
+#wireplumber.input, #battery.charging { color: @mint; }
+#wireplumber.muted, #network.disconnected { color: #a6adc8; }
+#custom-power, #battery.critical { color: @rose; }
+#battery.warning { color: #f2c879; }
+#wireplumber:hover, #network:hover, #custom-power:hover, #custom-launcher:hover,
+menuitem:hover { background: @raised; color: white; }
+menu, tooltip { border: 1px solid @raised; border-radius: 6px; padding: 5px; }
+menuitem { padding: 6px 14px; }

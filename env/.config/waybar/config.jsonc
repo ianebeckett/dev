@@ -1,0 +1,75 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 32,
+  "modules-left": ["custom/launcher", "tray"],
+  "modules-center": ["custom/clock"],
+  "modules-right": ["wireplumber#output", "wireplumber#input", "network", "battery", "custom/power"],
+
+  "custom/launcher": {
+    "format": "◆  drift",
+    "tooltip-format": "Applications · Super",
+    "on-click": "driftwm msg action exec-launcher"
+  },
+  "tray": { "icon-size": 16, "spacing": 8 },
+  "custom/clock": {
+    "exec": "python3 -u ~/.config/waybar/clock.py",
+    "return-type": "json",
+    "exec-on-event": false,
+    "on-click": "zenity --calendar --title=Calendar >/dev/null"
+  },
+  "wireplumber#output": {
+    "node-type": "Audio/Sink",
+    "format": "  {volume}%",
+    "format-muted": "  Off",
+    "tooltip-format": "Output · {node_name}\nClick: select output   Scroll: volume   Right-click: mute",
+    "on-click": "pavucontrol --tab=3",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "scroll-step": 5,
+    "max-volume": 100
+  },
+  "wireplumber#input": {
+    "node-type": "Audio/Source",
+    "format": "  {volume}%",
+    "format-muted": "  Off",
+    "tooltip-format": "Input · {node_name}\nClick: select microphone   Scroll: gain   Right-click: mute",
+    "on-click": "pavucontrol --tab=4",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+    "scroll-step": 5,
+    "max-volume": 100
+  },
+  "network": {
+    "format-wifi": "  {signalStrength}%",
+    "format-ethernet": "  LAN",
+    "format-disconnected": "Offline",
+    "tooltip-format": "{ifname} · {ipaddr}",
+    "tooltip-format-wifi": "{essid} · {ipaddr}",
+    "on-click": "nm-connection-editor"
+  },
+  "battery": {
+    "states": { "warning": 25, "critical": 10 },
+    "format": "{icon}  {capacity}%",
+    "format-icons": ["", "", "", "", ""],
+    "format-charging": "  {capacity}%",
+    "tooltip-format": "Click to choose a power mode",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/battery.xml",
+    "menu-actions": {
+      "saver": "powerprofilesctl set power-saver",
+      "balanced": "powerprofilesctl set balanced",
+      "performance": "powerprofilesctl set performance"
+    }
+  },
+  "custom/power": {
+    "format": "",
+    "tooltip-format": "Session &amp; power",
+    "menu": "on-click",
+    "menu-file": "~/.config/waybar/power.xml",
+    "menu-actions": {
+      "suspend": "systemctl suspend",
+      "logout": "zenity --question --default-cancel --text='Log out of driftwm?' && driftwm msg action quit",
+      "reboot": "zenity --question --default-cancel --text='Restart this computer?' && systemctl reboot",
+      "poweroff": "zenity --question --default-cancel --text='Power off this computer?' && systemctl poweroff"
+    }
+  }
+}
