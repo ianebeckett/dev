@@ -20,11 +20,10 @@ int main() {
     cin.tie(nullptr);
 
     int t = 1;
-    cin >> t;  // Remove this line if there is no test-case count.
+    cin >> t; // Remove this line if there is no test-case count.
     while (t--) {
         solve();
     }
 
     return 0;
 }
-

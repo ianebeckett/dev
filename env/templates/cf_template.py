@@ -5,6 +5,7 @@ sys.setrecursionlimit(2000)
 input = sys.stdin.buffer.readline
 INF = 10**18
 
+
 def solve() -> None:
     # n = int(input())
     # a = list(map(int, input().split()))
