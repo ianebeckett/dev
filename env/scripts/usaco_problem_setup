@@ -8,7 +8,7 @@ if [[ $# -ne 1 || -z $1 || $1 == */* || $1 == . || $1 == .. ]]; then
 fi
 
 script_dir=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
-template="$script_dir/usaco_template.py"
+template="$script_dir/../templates/usaco_template.py"
 problem_dir="$HOME/usaco"
 source_file="$problem_dir/$1.py"
 input_file="$problem_dir/$1.in"
