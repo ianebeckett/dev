@@ -83,6 +83,10 @@ local formatters = {
   less = 'cssls',
 }
 
+local function show_jump_diagnostic(_, bufnr)
+  vim.diagnostic.open_float({ bufnr = bufnr, scope = 'cursor', focus = false })
+end
+
 autocmd('LspAttach', {
   desc = 'Set LSP keymaps upon attaching to a buffer',
   group = lspAttachGroup,
@@ -106,8 +110,8 @@ autocmd('LspAttach', {
     map('voc', vim.lsp.buf.outgoing_calls) -- has Telescope builtin
 
     -- Diagnostics
-    map(']d', function() vim.diagnostic.jump({ float = true, count = 1 }) end, 'next diagnostic')
-    map('[d', function() vim.diagnostic.jump({ float = true, count = -1 }) end, 'previous diagnostic')
+    map(']d', function() vim.diagnostic.jump({ count = 1, on_jump = show_jump_diagnostic }) end, 'next diagnostic')
+    map('[d', function() vim.diagnostic.jump({ count = -1, on_jump = show_jump_diagnostic }) end, 'previous diagnostic')
     map('vd', vim.diagnostic.open_float, '[V]iew [D]iagnostic')
     map('yd', function()
       local _, float_win = vim.diagnostic.open_float({ focus = false })
