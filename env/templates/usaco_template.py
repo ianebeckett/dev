@@ -1,7 +1,6 @@
 import sys
 
 sys.setrecursionlimit(2000)
-input = sys.stdin.buffer.readline
 INF = 10**18
 
 
